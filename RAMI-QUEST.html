@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeonQuest • Learn. Level. Dominate.</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&display=swap');
+        
+        .form-group{
+    margin-bottom:18px;
+    text-align:left;
+}
+
+.form-group label{
+    display:block;
+    font-size:14px;
+    margin-bottom:6px;
+    color:#cccccc;
+    font-weight:500;
+}
+
+.form-group input{
+    width:100%;
+    padding:14px 16px;
+    border-radius:12px;
+    border:1px solid rgba(0,245,255,0.35);
+    background:rgba(255,255,255,0.08);
+    color:white;
+    font-size:16px;
+    outline:none;
+    transition:all 0.3s ease;
+}
+
+.form-group input::placeholder{
+    color:#888;
+}
+
+.form-group input:focus{
+    border-color:#00f5ff;
+    box-shadow:0 0 12px rgba(0,245,255,0.6);
+    background:rgba(255,255,255,0.12);
+}
+input{
+    font-family:'Inter',sans-serif;
+}
+:root{
+    --neon-cyan:#00f5ff;
+    --neon-purple:#c026ff;
+    --glass:rgba(255,255,255,0.06);
+}
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body{
+    font-family:'Inter',sans-serif;
+    background:#0a0a1f;
+    color:white;
+}
+.widget-value{
+    font-size:48px;
+    font-weight:700;
+    margin-top:6px;
+}
+
+.level-badge{
+    background:rgba(0,245,255,0.18);
+    color:#00f5ff;
+    padding:6px 14px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:600;
+}
+
+.xp-fill-inner{
+    height:100%;
+    background:linear-gradient(90deg,#00f5ff,#c026ff);
+}
+
+.xp-progress{
+    width:100%;
+    height:10px;
+    background:rgba(255,255,255,0.1);
+    border-radius:999px;
+    overflow:hidden;
+}
+
+.challenge-img{
+    width:100%;
+    border-radius:14px;
+    margin-bottom:14px;
+}
+
+.tag{
+    font-size:12px;
+    padding:4px 10px;
+    border-radius:999px;
+    display:inline-block;
+}
+
+.tag-easy{background:#00ffaa30;color:#00ffaa;}
+.tag-medium{background:#ffaa0030;color:#ffaa00;}
+.tag-hard{background:#ff006630;color:#ff0066;}
+
+.badge{
+    font-size:48px;
+    padding:20px;
+    border-radius:18px;
+    background:rgba(255,255,255,0.08);
+}
+
+.badge.unlocked{
+    background:rgba(0,245,255,0.18);
+}
+
+.badge.locked{
+    opacity:0.35;
+}
+        
+        
+        #login-screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at center, #1a0033 0%, #0a0a1f 70%); z-index: 1000; transition: opacity 0.6s ease; }
+        .login-card { background: var(--glass); backdrop-filter: blur(24px); border: 1px solid rgba(0,245,255,0.3); border-radius: 28px; padding: 52px 44px; width: 400px; box-shadow: 0 0 80px rgba(0,245,255,0.4); text-align: center; }
+        .logo { font-family: 'Space Grotesk', sans-serif; font-size: 48px; font-weight: 700; background: linear-gradient(90deg, #00f5ff, #c026ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px; letter-spacing: -2px; }
+        .btn-primary { background: var(--neon-cyan); color: #000; font-weight: 700; padding: 16px; border: none; border-radius: 16px; width: 100%; font-size: 18px; cursor: pointer; margin-top: 20px; transition: all 0.3s; box-shadow: 0 0 40px rgba(0,245,255,0.6); }
+        .btn-primary:hover { transform: translateY(-4px); box-shadow: 0 0 60px rgba(0,245,255,0.8); }
+        .demo-btn { margin-top: 16px; background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+        
+        #main-app { display: none; height: 100vh; overflow: hidden; }
+        .app-container { display: flex; height: 100vh; }
+        .sidebar { width: 260px; background: rgba(10,10,31,0.96); backdrop-filter: blur(24px); border-right: 1px solid rgba(0,245,255,0.2); padding: 32px 20px; display: flex; flex-direction: column; z-index: 10; }
+        .sidebar-logo { font-family: 'Space Grotesk', sans-serif; font-size: 32px; margin-bottom: 48px; padding-left: 12px; color: var(--neon-cyan); }
+        .nav-item { display: flex; align-items: center; gap: 16px; padding: 16px 20px; margin-bottom: 8px; border-radius: 16px; cursor: pointer; transition: all 0.3s; font-weight: 500; }
+        .nav-item:hover, .nav-item.active { background: rgba(0,245,255,0.18); color: var(--neon-cyan); transform: translateX(10px); }
+        .nav-item span { font-size: 24px; }
+        .topbar { height: 80px; background: rgba(10,10,31,0.96); backdrop-filter: blur(24px); border-bottom: 1px solid rgba(0,245,255,0.2); display: flex; align-items: center; justify-content: space-between; padding: 0 40px; position: fixed; top: 0; left: 260px; right: 0; z-index: 20; }
+        .content { flex: 1; padding: 100px 40px 40px; overflow-y: auto; background: linear-gradient(135deg, rgba(26,0,51,0.45) 0%, rgba(10,10,31,0.65) 100%); }
+        .page { display: none; animation: fadeSlide 0.5s ease forwards; }
+        .page.active { display: block; }
+        @keyframes fadeSlide { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .glass-card { background: var(--glass); backdrop-filter: blur(24px); border: 1px solid rgba(0,245,255,0.25); border-radius: 24px; padding: 28px; box-shadow: 0 8px 40px rgba(0,0,0,0.4); transition: all 0.4s; }
+        .challenges-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 2000; }
+        .modal-content { background: #111133; border: 2px solid var(--neon-cyan); border-radius: 24px; width: 90%; max-width: 560px; padding: 40px; box-shadow: 0 0 90px rgba(0,245,255,0.7); }
+        #toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: var(--neon-cyan); color: #000; padding: 16px 32px; border-radius: 9999px; box-shadow: 0 0 50px rgba(0,245,255,0.9); display: none; align-items: center; gap: 12px; font-weight: 700; z-index: 6000; animation: toastPop 0.4s ease; }
+        @keyframes toastPop { 0% { transform: translate(-50%, 80px); opacity: 0; } 100% { transform: translate(-50%, 0); opacity: 1; } }
+        
+        /* AI Chatbot */
+        #ai-float { position: fixed; bottom: 30px; right: 30px; width: 68px; height: 68px; background: var(--neon-cyan); color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; cursor: pointer; box-shadow: 0 0 50px rgba(0,245,255,0.8); z-index: 5000; transition: all 0.3s; }
+        #ai-float:hover { transform: scale(1.15); }
+        #ai-modal .modal-content { max-width: 520px; height: 560px; display: flex; flex-direction: column; }
+        #chat-window { flex: 1; overflow-y: auto; background: rgba(0,0,0,0.4); padding: 16px; border-radius: 16px; margin: 20px 0; }
+        .chat-msg { margin-bottom: 14px; padding: 12px 16px; border-radius: 16px; max-width: 85%; }
+        .chat-user { margin-left: auto; background: rgba(0,245,255,0.25); text-align: right; }
+        .chat-ai { margin-right: auto; background: rgba(192,38,255,0.25); }
+    </style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+    <div class="login-card">
+        <div class="logo">RAMI-QUEST</div>
+        <h2>Level Up Your Future</h2>
+        <div id="auth-form"></div>
+        <button onclick="quickDemoLogin()" class="btn-primary demo-btn">🚀 Try Demo as DevAX</button>
+    </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="main-app">
+    <div class="app-container">
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <div class="sidebar-logo">RAMI-QUEST</div>
+            <div onclick="navigate('dashboard')" class="nav-item active" id="nav-dashboard"><span>🏠</span><div>Dashboard</div></div>
+            <div onclick="navigate('challenges')" class="nav-item" id="nav-challenges"><span>⚔️</span><div>Challenges</div></div>
+            <div onclick="navigate('contests')" class="nav-item" id="nav-contests"><span>🏆</span><div>Contests</div></div>
+            <div onclick="navigate('progress')" class="nav-item" id="nav-progress"><span>📈</span><div>Progress</div></div>
+            <div onclick="navigate('rewards')" class="nav-item" id="nav-rewards"><span>🏅</span><div>Rewards</div></div>
+            <div onclick="navigate('profile')" class="nav-item" id="nav-profile"><span>👤</span><div>Profile</div></div>
+            <div style="margin-top:auto; padding:20px;">
+                <button onclick="logout()" style="width:100%; padding:14px; background:rgba(255,0,100,0.2); color:#ff0066; border:none; border-radius:16px; font-weight:600; cursor:pointer;">LOGOUT</button>
+            </div>
+        </div>
+
+        <!-- TOPBAR -->
+        <div class="topbar">
+            <div class="topbar-left">
+                <div class="welcome" id="top-welcome">Welcome back, <span id="top-username">DevAX</span> 👋</div>
+            </div>
+            <div class="xp-bar">
+                <span id="top-xp">180</span>
+                <div style="width:180px; height:8px; background:rgba(255,255,255,0.1); border-radius:9999px; overflow:hidden;">
+                    <div id="top-xp-fill" class="xp-fill-inner" style="width:60%;"></div>
+                </div>
+                <span style="color:#aaa; font-size:13px;">XP</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px;">
+                <div id="top-level" class="level-badge">EXPLORER</div>
+                <div onclick="navigate('profile')" style="width:44px;height:44px;background:#222255;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;">👤</div>
+            </div>
+        </div>
+
+        <!-- CONTENT -->
+        <div class="content">
+            <div id="dashboard" class="page active">
+                <h1 style="font-size:52px; margin-bottom:12px; font-family:'Space Grotesk',sans-serif;">Begin Your Journey, Legend-in-training 🔥</h1>
+                <p style="color:#aaa; margin-bottom:40px;">Keep the streak alive. Today is day <span id="streak-count" style="color:#00f5ff;font-weight:700;">5</span></p>
+                <div class="widgets-grid">
+                    <div class="glass-card widget" onclick="navigate('progress')">
+                        <div style="font-size:14px;color:#aaa;">CURRENT LEVEL</div>
+                        <div id="dash-level" class="widget-value">3</div>
+                        <div id="dash-level-name" class="level-badge">EXPLORER</div>
+                    </div>
+                    <div class="glass-card widget" onclick="navigate('progress')">
+                        <div style="font-size:14px;color:#aaa;">TOTAL XP</div>
+                        <div id="dash-xp" class="widget-value">180</div>
+                        <div class="xp-progress" style="margin-top:20px;">
+                            <div id="dash-xp-fill" class="xp-fill-inner" style="width:60%;"></div>
+                        </div>
+                    </div>
+                    <div class="glass-card widget" onclick="navigate('challenges')">
+                        <div style="font-size:14px;color:#aaa;">DAILY STREAK</div>
+                        <div id="dash-streak" class="widget-value">5</div>
+                        <div style="margin-top:12px;font-size:36px;">🔥</div>
+                    </div>
+                    <div class="glass-card widget" onclick="navigate('challenges')">
+                        <div style="font-size:14px;color:#aaa;">CHALLENGES DONE</div>
+                        <div id="dash-completed" class="widget-value">6</div>
+                    </div>
+                </div>
+                <h3 style="margin:30px 0 16px; color:#00f5ff;">Latest Unlocks</h3>
+                <div style="display:flex; gap:24px;" id="dash-badges"></div>
+            </div>
+
+            <div id="challenges" class="page">
+                <h2 style="margin-bottom:20px;">Active Challenges</h2>
+                <input id="challenge-search" type="text" placeholder="🔍 Search challenges..." 
+                       style="width:100%; max-width:420px; margin-bottom:24px; padding:14px 20px; background:rgba(255,255,255,0.08); border:1px solid rgba(0,245,255,0.3); border-radius:16px; color:white;"
+                       onkeyup="filterChallenges()">
+                <div class="challenges-grid" id="challenges-grid"></div>
+            </div>
+
+            <div id="contests" class="page">
+                <h2 style="margin-bottom:30px;">Live & Weekly Contests</h2>
+                <div class="challenges-grid" id="contests-grid"></div>
+            </div>
+
+            <div id="progress" class="page">
+                <h2 style="margin-bottom:30px;">Your Journey</h2>
+                <div class="glass-card" style="max-width:720px;margin:0 auto;">
+                    <div style="display:flex;justify-content:space-between;margin-bottom:30px;">
+                        <div><div style="color:#aaa;">Total XP</div><div id="prog-xp" style="font-size:58px;font-weight:700;">180</div></div>
+                        <div><div style="color:#aaa;">Completed</div><div id="prog-completed" style="font-size:58px;font-weight:700;">6</div></div>
+                        <div><div style="color:#aaa;">Current Level</div><div id="prog-level" style="font-size:58px;font-weight:700;">3</div></div>
+                    </div>
+                    <div class="xp-progress" style="height:18px;">
+                        <div id="prog-xp-fill" class="xp-fill-inner" style="width:60%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="rewards" class="page">
+                <h2 style="margin-bottom:30px;">Badge Collection + Daily Giveaway</h2>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:24px;" id="badges-grid"></div>
+                <div class="glass-card" style="margin-top:40px; text-align:center;">
+                    <h3>🎁 Daily Giveaway</h3>
+                    <button onclick="claimGiveaway()" class="btn-primary" style="margin-top:16px; width:280px;">CLAIM 50 XP NOW</button>
+                </div>
+            </div>
+
+            <div id="profile" class="page">
+                <div class="glass-card" style="max-width:620px;margin:0 auto;">
+                    <h2 style="margin-bottom:30px;">Profile Settings</h2>
+                    <div class="form-group"><label>Username</label><input id="prof-username" type="text" value="Alex"></div>
+                    <div class="form-group"><label>Email</label><input id="prof-email" type="text" value="alex@neonquest.dev"></div>
+                    <button onclick="saveProfile()" class="btn-primary" style="margin-top:20px;">SAVE CHANGES</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modal" class="modal">
+    <div class="modal-content" id="modal-content"></div>
+</div>
+
+<!-- Real AI Chatbot -->
+<div id="ai-float" onclick="toggleAI()">🤖</div>
+<div id="ai-modal" class="modal">
+    <div class="modal-content" style="max-width:520px; height:560px; display:flex; flex-direction:column;">
+        <h2 style="text-align:center; margin-bottom:10px;">RAMI-QUEST AI Mentor (Real AI)</h2>
+        <div id="chat-window" style="flex:1; overflow-y:auto; background:rgba(0,0,0,0.4); padding:16px; border-radius:16px; margin:20px 0;"></div>
+        <input id="chat-input" type="text" placeholder="Ask anything... (coding, debugging, interviews, life...)" style="width:100%; padding:14px; border-radius:14px; background:rgba(255,255,255,0.1); border:1px solid rgba(0,245,255,0.4); color:white;">
+        <button onclick="sendAIChat()" class="btn-primary" style="margin-top:8px; width:100%;">SEND</button>
+        <button onclick="toggleAI()" style="margin-top:8px; width:100%; background:transparent; color:#aaa; border:1px solid #666; padding:12px; border-radius:12px;">Close</button>
+    </div>
+</div>
+
+<div id="toast">
+    <span id="toast-icon">✅</span>
+    <span id="toast-text"></span>
+</div>
+
+<script>
+// ====================== YOUR ORIGINAL DATA & LOGIC (unchanged) ======================
+let currentUser = null;
+let users = JSON.parse(localStorage.getItem('neonquest_users')) || [];
+
+const levelThresholds = [
+    { lvl: 1, name: "Beginner", xp: 0 },
+    { lvl: 2, name: "Explorer", xp: 100 },
+    { lvl: 3, name: "Builder", xp: 300 },
+    { lvl: 4, name: "Master", xp: 600 },
+    { lvl: 5, name: "Legend", xp: 1000 }
+];
+
+const allChallenges = [
+    { id: "html1", title: "HTML Basics", type: "Task", xp: 30, diff: "easy", img: "https://picsum.photos/id/1015/600/300" },
+    { id: "css1", title: "CSS Styling", type: "Task", xp: 30, diff: "easy", img: "https://picsum.photos/id/201/600/300" },
+    { id: "js1", title: "JavaScript Fundamentals", type: "Quiz", xp: 40, diff: "medium", img: "https://picsum.photos/id/29/600/300", questions: [
+        { q: "What does DOM stand for?", a: "Document Object Model", opts: ["Data Object Model","Document Object Model","Dynamic Object Model"] },
+        { q: "Which is NOT a JS data type?", a: "Float", opts: ["String","Number","Float","Boolean"] },
+        { q: "How do you declare a constant?", a: "const", opts: ["var","let","const","define"] },
+        { q: "What is typeof null?", a: "object", opts: ["null","object","undefined","number"] },
+        { q: "Which loop runs at least once?", a: "do...while", opts: ["for","while","do...while"] }
+    ]},
+    { id: "quiz1", title: "Problem Solving Quiz", type: "Quiz", xp: 50, diff: "hard", img: "https://picsum.photos/id/180/600/300", questions: [
+        { q: "2 + '2' in JS?", a: "22", opts: ["4","22","NaN"] },
+        { q: "Which removes last element?", a: "pop()", opts: ["push()","shift()","pop()","splice()"] },
+        { q: "Array method to add at start?", a: "unshift()", opts: ["push()","unshift()","pop()"] },
+        { q: "Strict equality operator?", a: "===", opts: ["==","===","="] }
+    ]},
+    { id: "py1", title: "Python Loops", type: "Quiz", xp: 35, diff: "medium", img: "https://picsum.photos/id/30/600/300", questions: [
+        { q: "Range(5) gives?", a: "0,1,2,3,4", opts: ["1-5","0-4","Error"] },
+        { q: "How to define function?", a: "def", opts: ["function","def","fn"] },
+        { q: "List comprehension syntax?", a: "[x for x in range(5)]", opts: ["for x in range","[x for x in range(5)]"] }
+    ]},
+    { id: "debug1", title: "Debugging Mini-Game", type: "Mini-Game", xp: 60, diff: "hard", img: "https://picsum.photos/id/251/600/300" },
+    { id: "algo1", title: "Two Sum Puzzle", type: "Mini-Game", xp: 55, diff: "hard", img: "https://picsum.photos/id/1016/600/300" },
+    { id: "js2", title: "Async Await Basics", type: "Quiz", xp: 45, diff: "medium", img: "https://picsum.photos/id/29/600/300", questions: [
+        { q: "await is used with?", a: "async function", opts: ["normal function","arrow","async function"] },
+        { q: "Promise.all purpose?", a: "Run multiple promises", opts: ["Single promise","Run multiple promises"] },
+        { q: "How to catch error in async?", a: "try...catch", opts: ["if","try...catch"] }
+    ]},
+    { id: "riddle1", title: "Technical Riddle", type: "Mini-Game", xp: 50, diff: "hard", img: "https://picsum.photos/id/180/600/300" }
+];
+
+const allContests = [
+    { id: "c1", title: "Neon Sprint #42", prize: 250, time: "Ends in 2h", participants: 124, diff: "hard" },
+    { id: "c2", title: "Weekly Riddle Battle", prize: 180, time: "Ends in 5d", participants: 87, diff: "medium" }
+];
+
+const badgeList = [
+    { id: "first", name: "First Blood", icon: "🎉" },
+    { id: "100xp", name: "100 XP Warrior", icon: "💯" },
+    { id: "quizmaster", name: "Quiz Master", icon: "🧠" },
+    { id: "levelup", name: "Level Up", icon: "⭐" },
+    { id: "contestking", name: "Contest King", icon: "🏆" },
+    { id: "dailyhero", name: "Daily Hero", icon: "🔥" }
+];
+
+// UTILS, AUTH, RENDERING, NAVIGATION, CHALLENGES, CONTESTS, BADGES, PROFILE, INIT
+// (your original functions - unchanged)
+
+function getLevelData(xp) {
+    for (let i = levelThresholds.length - 1; i >= 0; i--) {
+        if (xp >= levelThresholds[i].xp) {
+            const next = levelThresholds[i + 1] ? levelThresholds[i + 1].xp : null;
+            return { lvl: levelThresholds[i].lvl, name: levelThresholds[i].name, progress: next ? Math.min(((xp - levelThresholds[i].xp) / (next - levelThresholds[i].xp)) * 100, 100) : 100 };
+        }
+    }
+}
+
+function saveData() {
+    if (!currentUser) return;
+    const idx = users.findIndex(u => u.username === currentUser.username);
+    if (idx !== -1) users[idx] = currentUser;
+    else users.push(currentUser);
+    localStorage.setItem('neonquest_users', JSON.stringify(users));
+}
+
+function showToast(message, icon = "✅") {
+    const toast = document.getElementById("toast");
+    document.getElementById("toast-icon").innerHTML = icon;
+    document.getElementById("toast-text").textContent = message;
+    toast.style.display = "flex";
+    setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => { toast.style.display = "none"; toast.style.opacity = "1"; }, 400);
+    }, 2800);
+}
+
+function renderAuthForm(isLogin = true) {
+    const container = document.getElementById("auth-form");
+    container.innerHTML = `
+        <div style="margin-bottom:24px;">
+            <button onclick="switchAuth(true)" style="background:${isLogin ? 'var(--neon-cyan)' : 'transparent'};color:${isLogin ? '#000' : '#fff'};width:48%;padding:12px;border-radius:12px 0 0 12px;border:1px solid #00f5ff;">Login</button>
+            <button onclick="switchAuth(false)" style="background:${!isLogin ? 'var(--neon-cyan)' : 'transparent'};color:${!isLogin ? '#000' : '#fff'};width:48%;padding:12px;border-radius:0 12px 12px 0;border:1px solid #00f5ff;">Register</button>
+        </div>
+        <div class="form-group"><label>Username</label><input id="auth-username" type="text" placeholder="Enter username"></div>
+        <div class="form-group" id="email-group" style="display:${isLogin?'none':'block'}"><label>Email</label><input id="auth-email" type="email" placeholder="you@email.com"></div>
+        <div class="form-group"><label>Password</label><input id="auth-password" type="password" placeholder="••••••••"></div>
+        <button onclick="${isLogin ? 'performLogin()' : 'performRegister()'}" class="btn-primary">${isLogin ? 'LOGIN' : 'CREATE ACCOUNT'}</button>
+    `;
+}
+
+function switchAuth(isLogin) {
+    renderAuthForm(isLogin);
+}
+
+function performLogin() {
+    const username = document.getElementById("auth-username").value.trim();
+    const password = document.getElementById("auth-password").value;
+    if (!username || !password) return alert("Username & password required");
+    const found = users.find(u => u.username === username && u.password === password);
+    if (found) {
+        currentUser = {...found};
+        localStorage.setItem("currentUsername", username);
+        enterApp();
+    } else {
+        alert("Wrong credentials");
+    }
+}
+
+function performRegister() {
+    const username = document.getElementById("auth-username").value.trim();
+    const email = document.getElementById("auth-email").value.trim();
+    const password = document.getElementById("auth-password").value;
+    if (!username || !email || !password) return alert("All fields required");
+    if (users.find(u => u.username === username)) return alert("Username taken");
+    
+    currentUser = {
+        username, email, password,
+        xp: 0,
+        completed: [],
+        badges: [],
+        streak: 1,
+        contestsJoined: [],
+        lastLogin: new Date().toDateString(),
+        lastGiveaway: ""
+    };
+    users.push(currentUser);
+    localStorage.setItem('neonquest_users', JSON.stringify(users));
+    enterApp();
+}
+
+function quickDemoLogin() {
+    let demo = users.find(u => u.username === "Alex");
+    if (!demo) {
+        demo = { username: "Alex", email: "alex@neonquest.dev", password: "demo", xp: 180, completed: ["html1","css1","js1"], badges: ["first","100xp","quizmaster"], streak: 5, contestsJoined: ["c1"], lastLogin: new Date().toDateString(), lastGiveaway: "" };
+        users.push(demo);
+    }
+    currentUser = {...demo};
+    localStorage.setItem('neonquest_users', JSON.stringify(users));
+    enterApp();
+}
+
+function enterApp() {
+    document.getElementById("login-screen").style.opacity = "0";
+    setTimeout(() => {
+        document.getElementById("login-screen").style.display = "none";
+        document.getElementById("main-app").style.display = "block";
+        
+        const today = new Date().toDateString();
+        if (currentUser.lastLogin !== today) {
+            currentUser.streak++;
+            currentUser.lastLogin = today;
+            saveData();
+        }
+        renderAll();
+        navigate("dashboard");
+        checkAndUnlockBadges();
+    }, 600);
+}
+
+function logout() {
+    document.getElementById("main-app").style.display = "none";
+    document.getElementById("login-screen").style.display = "flex";
+    document.getElementById("login-screen").style.opacity = "1";
+    currentUser = null;
+}
+
+function renderAll() {
+    renderDashboard();
+    renderChallenges();
+    renderContests();
+    renderRewards();
+}
+
+function renderDashboard() {
+    if (!currentUser) return;
+    const levelData = getLevelData(currentUser.xp);
+    document.getElementById("top-username").textContent = currentUser.username;
+    document.getElementById("top-xp").textContent = currentUser.xp;
+    document.getElementById("top-xp-fill").style.width = levelData.progress + "%";
+    document.getElementById("dash-level").textContent = levelData.lvl;
+    document.getElementById("dash-xp").textContent = currentUser.xp;
+    document.getElementById("dash-xp-fill").style.width = levelData.progress + "%";
+    document.getElementById("dash-streak").textContent = currentUser.streak;
+    document.getElementById("dash-completed").textContent = currentUser.completed.length;
+    
+    const badgeHTML = currentUser.badges.slice(0,3).map(bid => {
+        const b = badgeList.find(bb => bb.id === bid);
+        return `<div class="badge unlocked" style="font-size:42px;">${b ? b.icon : "🏆"}</div>`;
+    }).join("");
+    document.getElementById("dash-badges").innerHTML = badgeHTML || `<p style="color:#666;">Complete challenges to unlock badges!</p>`;
+}
+
+function renderChallenges(filter = "") {
+    const container = document.getElementById("challenges-grid");
+    const filtered = allChallenges.filter(ch => ch.title.toLowerCase().includes(filter.toLowerCase()));
+    container.innerHTML = filtered.map(ch => {
+        const done = currentUser.completed.includes(ch.id);
+        return `
+            <div class="glass-card challenge-card" style="${done ? 'opacity:0.65;' : ''}">
+                <img src="${ch.img}" class="challenge-img">
+                <div style="display:flex;justify-content:space-between;">
+                    <div>
+                        <div class="tag tag-${ch.diff}">${ch.diff.toUpperCase()}</div>
+                        <h3 style="margin:12px 0 8px;">${ch.title}</h3>
+                        <div style="color:#00f5ff;">+${ch.xp} XP</div>
+                    </div>
+                </div>
+                <button onclick="startChallenge('${ch.id}')" 
+                        style="margin-top:20px;width:100%;padding:14px;background:${done ? '#333' : 'var(--neon-cyan)'};color:${done ? '#666' : '#000'};border:none;border-radius:16px;font-weight:700;">
+                    ${done ? "✅ COMPLETED" : "START CHALLENGE"}
+                </button>
+            </div>
+        `;
+    }).join("");
+}
+
+function filterChallenges() {
+    renderChallenges(document.getElementById("challenge-search").value);
+}
+
+function renderContests() {
+    const container = document.getElementById("contests-grid");
+    container.innerHTML = allContests.map(c => {
+        const joined = currentUser.contestsJoined.includes(c.id);
+        return `
+            <div class="glass-card challenge-card">
+                <div style="font-size:14px;color:#aaa;">${c.time} • ${c.participants} joined</div>
+                <h3 style="margin:12px 0;">${c.title}</h3>
+                <div style="color:#00f5ff;">Prize: +${c.prize} XP</div>
+                <button onclick="joinContest('${c.id}')" 
+                        style="margin-top:24px;width:100%;padding:14px;background:${joined ? '#333' : 'var(--neon-cyan)'};color:${joined ? '#666' : '#000'};border:none;border-radius:16px;font-weight:700;">
+                    ${joined ? "✅ JOINED" : "JOIN CONTEST"}
+                </button>
+            </div>
+        `;
+    }).join("");
+}
+
+function renderRewards() {
+    const container = document.getElementById("badges-grid");
+    container.innerHTML = badgeList.map(b => {
+        const unlocked = currentUser.badges.includes(b.id);
+        return `
+            <div style="text-align:center;">
+                <div class="badge ${unlocked ? 'unlocked' : 'locked'}">${b.icon}</div>
+                <div style="margin-top:12px;font-weight:600;">${b.name}</div>
+            </div>
+        `;
+    }).join("");
+}
+
+function navigate(page) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.getElementById(page).classList.add("active");
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+    const activeNav = document.getElementById("nav-" + page);
+    if (activeNav) activeNav.classList.add("active");
+    
+    if (page === "dashboard") renderDashboard();
+    if (page === "challenges") renderChallenges();
+    if (page === "contests") renderContests();
+    if (page === "rewards") renderRewards();
+    if (page === "progress") {
+        const levelData = getLevelData(currentUser.xp);
+        document.getElementById("prog-xp").textContent = currentUser.xp;
+        document.getElementById("prog-completed").textContent = currentUser.completed.length;
+        document.getElementById("prog-level").textContent = levelData.lvl;
+        document.getElementById("prog-xp-fill").style.width = levelData.progress + "%";
+    }
+}
+
+let currentChallengeId = null;
+
+function startChallenge(id) {
+    const ch = allChallenges.find(c => c.id === id);
+    if (!ch || currentUser.completed.includes(id)) return;
+    
+    currentChallengeId = id;
+    const modal = document.getElementById("modal");
+    const content = document.getElementById("modal-content");
+    
+    if (ch.type === "Quiz" && ch.questions) {
+        let qIndex = 0, score = 0;
+        function renderQuestion() {
+            const q = ch.questions[qIndex];
+            content.innerHTML = `
+                <h2>${ch.title}</h2>
+                <div style="margin:24px 0;">
+                    <div style="font-size:18px;">Q${qIndex+1}/${ch.questions.length}</div>
+                    <div style="margin:20px 0;font-size:22px;">${q.q}</div>
+                </div>
+                <div id="quiz-options"></div>
+            `;
+            const optsDiv = document.getElementById("quiz-options");
+            q.opts.forEach(opt => {
+                const div = document.createElement("div");
+                div.className = "quiz-option";
+                div.style = "background:rgba(255,255,255,0.08);padding:18px;margin:12px 0;border-radius:16px;cursor:pointer;";
+                div.textContent = opt;
+                div.onclick = () => {
+                    const correct = opt === q.a;
+                    if (correct) score++;
+                    Array.from(optsDiv.children).forEach(child => {
+                        if (child.textContent === q.a) child.style.background = "#00ffaa30";
+                        if (child.textContent === opt && !correct) child.style.background = "#ff006630";
+                        child.style.pointerEvents = "none";
+                    });
+                    setTimeout(() => {
+                        qIndex++;
+                        if (qIndex < ch.questions.length) renderQuestion();
+                        else finishQuiz(score);
+                    }, 1100);
+                };
+                optsDiv.appendChild(div);
+            });
+        }
+        function finishQuiz(finalScore) {
+            currentUser.xp += ch.xp;
+            currentUser.completed.push(id);
+            saveData();
+            content.innerHTML = `
+                <div style="text-align:center;">
+                    <div style="font-size:90px;margin:30px 0;">🏆</div>
+                    <h2>Quiz Complete!</h2>
+                    <p style="font-size:28px;color:#00f5ff;">+${ch.xp} XP Earned</p>
+                    <button onclick="closeModal();completeChallengeCallback()" class="btn-primary" style="width:100%;">CLAIM REWARD</button>
+                </div>
+            `;
+        }
+        renderQuestion();
+    } else {
+        content.innerHTML = `
+            <h2>${ch.title}</h2>
+            <img src="${ch.img}" style="width:100%;border-radius:16px;margin:20px 0;">
+            <p style="margin:20px 0;line-height:1.6;">Complete this puzzle to earn <b>${ch.xp} XP</b>.</p>
+            <button onclick="completeSimpleTask()" class="btn-primary" style="width:100%;">MARK COMPLETE</button>
+        `;
+    }
+    modal.style.display = "flex";
+}
+
+function completeSimpleTask() {
+    const ch = allChallenges.find(c => c.id === currentChallengeId);
+    currentUser.xp += ch.xp;
+    currentUser.completed.push(currentChallengeId);
+    saveData();
+    closeModal();
+    completeChallengeCallback();
+}
+
+function completeChallengeCallback() {
+    checkAndUnlockBadges();
+    showToast(`+${allChallenges.find(c=>c.id===currentChallengeId).xp} XP earned!`, "🚀");
+    renderAll();
+}
+
+function closeModal() {
+    document.getElementById("modal").style.display = "none";
+}
+
+function joinContest(id) {
+    if (currentUser.contestsJoined.includes(id)) return;
+    const contest = allContests.find(c => c.id === id);
+    currentUser.contestsJoined.push(id);
+    currentUser.xp += contest.prize;
+    saveData();
+    showToast(`Joined ${contest.title}! +${contest.prize} XP`, "🏆");
+    renderContests();
+    renderDashboard();
+    checkAndUnlockBadges();
+}
+
+function claimGiveaway() {
+    const today = new Date().toDateString();
+    if (currentUser.lastGiveaway === today) return showToast("Already claimed today!");
+    currentUser.xp += 50;
+    currentUser.lastGiveaway = today;
+    saveData();
+    showToast("🎁 +50 XP from Daily Giveaway!", "🎁");
+    renderAll();
+}
+
+function checkAndUnlockBadges() {
+    if (!currentUser) return;
+    const levelData = getLevelData(currentUser.xp);
+    badgeList.forEach(b => {
+        if (currentUser.badges.includes(b.id)) return;
+        let unlock = false;
+        if (b.id === "first" && currentUser.completed.length > 0) unlock = true;
+        if (b.id === "100xp" && currentUser.xp >= 100) unlock = true;
+        if (b.id === "quizmaster" && currentUser.completed.some(id => ["js1","quiz1"].includes(id))) unlock = true;
+        if (b.id === "levelup" && levelData.lvl >= 3) unlock = true;
+        if (b.id === "contestking" && currentUser.contestsJoined.length >= 1) unlock = true;
+        if (b.id === "dailyhero" && currentUser.streak >= 5) unlock = true;
+        
+        if (unlock) {
+            currentUser.badges.push(b.id);
+            showToast(`🏆 New badge: ${b.name}`, "🏆");
+        }
+    });
+    saveData();
+    renderDashboard();
+    renderRewards();
+}
+
+function saveProfile() {
+    if (!currentUser) return;
+    const newName = document.getElementById("prof-username").value.trim();
+    const newEmail = document.getElementById("prof-email").value.trim();
+    if (newName) currentUser.username = newName;
+    if (newEmail) currentUser.email = newEmail;
+    saveData();
+    showToast("Profile updated successfully ✓");
+    renderDashboard();
+}
+
+function init() {
+    const saved = localStorage.getItem("currentUsername");
+    if (saved) {
+        const found = users.find(u => u.username === saved);
+        if (found) {
+            currentUser = {...found};
+            document.getElementById("login-screen").style.display = "none";
+            document.getElementById("main-app").style.display = "block";
+            renderAll();
+            navigate("dashboard");
+            return;
+        }
+    }
+    renderAuthForm(true);
+}
+
+// ====================== REAL GROQ AI CHATBOT ======================
+let groqApiKey = localStorage.getItem("groqApiKey") || "";
+
+async function sendAIChat() {
+    const input = document.getElementById("chat-input");
+    const question = input.value.trim();
+    if (!question) return;
+
+    addChatMessage("user", question);
+    input.value = "";
+
+    if (!groqApiKey) {
+        groqApiKey = prompt("Paste your free Groq API key here (get it from https://console.groq.com/keys)\n\nThis is saved only in your browser.");
+        if (groqApiKey && groqApiKey.startsWith("gsk_")) {
+            localStorage.setItem("groqApiKey", groqApiKey);
+        } else {
+            addChatMessage("ai", "No valid key entered. Cannot connect to AI. Try again.");
+            return;
+        }
+    }
+
+    addChatMessage("ai", "Thinking...");
+
+    try {
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${groqApiKey}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                model: "llama-3.3-70b-versatile",  // Current active model (March 2026)
+                messages: [
+                    { role: "system", content: "You are Neon AI, a highly intelligent, friendly coding mentor. Answer clearly, give code examples when useful, explain concepts step-by-step, be encouraging, and have fun!" },
+                    { role: "user", content: question }
+                ],
+                temperature: 0.7,
+                max_tokens: 1200
+            })
+        });
+
+        if (!res.ok) {
+            const errData = await res.json();
+            throw new Error(errData.error?.message || "API error");
+        }
+
+        const data = await res.json();
+        const answer = data.choices?.[0]?.message?.content || "No response received.";
+
+        const thinkingMsg = document.querySelector("#chat-window .chat-ai:last-child");
+        if (thinkingMsg && thinkingMsg.textContent.includes("Thinking")) {
+            thinkingMsg.textContent = answer;
+        } else {
+            addChatMessage("ai", answer);
+        }
+
+    } catch (err) {
+        addChatMessage("ai", "Error: " + err.message + "\n\nPossible fixes:\n1. Double-check your API key\n2. Make sure you have internet\n3. Try again in a minute (rate limits)\n\nGet a fresh key at https://console.groq.com/keys if needed.");
+    }
+}
+
+function addChatMessage(sender, msg) {
+    const win = document.getElementById("chat-window");
+    const div = document.createElement("div");
+    div.className = `chat-msg ${sender}`;
+    div.textContent = msg;
+    win.appendChild(div);
+    win.scrollTop = win.scrollHeight;
+}
+
+function toggleAI() {
+    const modal = document.getElementById("ai-modal");
+    modal.style.display = modal.style.display === "flex" ? "none" : "flex";
+    if (modal.style.display === "flex" && document.getElementById("chat-window").children.length === 0) {
+        addChatMessage("ai", "Hey Ramanish! I'm now powered by real Groq AI (Llama 3.3 70B) — same level as ChatGPT / Grok. Ask me anything about coding, debugging, interviews, career, or whatever is on your mind! 🚀");
+    }
+}
+
+window.onload = init;
+</script>
+</body>
+</html>
